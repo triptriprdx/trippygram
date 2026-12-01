@@ -34,8 +34,8 @@ export function getTrippygramAppearance(): TrippygramAppearance {
       glassOpacity: clamp(Number(saved.glassOpacity), 0.35, 0.95),
       glassBlur: clamp(Number(saved.glassBlur), 0, 32),
       cornerRadius: clamp(Number(saved.cornerRadius), 8, 32),
-      shadowStrength: clamp(Number(saved.shadowStrength), 0, 100),
-      interfaceScale: clamp(Number(saved.interfaceScale), 90, 110)
+      shadowStrength: saved.shadowStrength === undefined ? DEFAULT_TRIPPYGRAM_APPEARANCE.shadowStrength : clamp(Number(saved.shadowStrength), 0, 100),
+      interfaceScale: saved.interfaceScale === undefined ? DEFAULT_TRIPPYGRAM_APPEARANCE.interfaceScale : clamp(Number(saved.interfaceScale), 90, 110)
     };
   } catch {
     return {...DEFAULT_TRIPPYGRAM_APPEARANCE};
