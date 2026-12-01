@@ -82,6 +82,12 @@ export async function saveTrippygramAsset(file: File, kind: TrippygramAssetKind)
   const validationError = validateTrippygramAsset(file, kind);
   if(validationError) throw new Error(validationError);
 
+  const existingAssets = await listTrippygramAssets();
+  const totalSize = existingAssets.reduce((total, asset) => total + asset.size, 0);
+  if(totalSize + file.size > 25 * 1024 * 1024) {
+    throw new Error('The local resource library is limited to 25 MB.');
+  }
+
   const database = await openDatabase();
   const id = `${kind}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   await new Promise<void>((resolve, reject) => {
