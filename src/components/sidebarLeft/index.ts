@@ -224,6 +224,7 @@ export class AppSidebarLeft extends SidebarSlider {
     this.backBtn.parentElement.insertBefore(this.toolsBtn, this.backBtn);
 
     this.buttonsContainer = this.backBtn.parentElement;
+    this.createTrippygramBottomNavigation();
 
     this.newBtnMenu = this.createNewChatsMenuButton();
     sidebarHeader.nextElementSibling.append(this.newBtnMenu);
@@ -506,6 +507,40 @@ export class AppSidebarLeft extends SidebarSlider {
   /**
    * Focus search input by pressing Escape
    */
+  private createTrippygramBottomNavigation() {
+    const navigation = document.createElement('nav');
+    navigation.className = 'trippygram-bottom-nav';
+    navigation.setAttribute('aria-label', 'Main navigation');
+
+    const addItem = (icon: string, label: string, onClick: () => void) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'trippygram-bottom-nav__item';
+      button.setAttribute('aria-label', label);
+      button.append(ButtonIcon(icon, {noRipple: true}));
+      const caption = document.createElement('span');
+      caption.textContent = label;
+      button.append(caption);
+      attachClickEvent(button, onClick);
+      navigation.append(button);
+    };
+
+    addItem('savedmessages', 'Chats', () => this.closeEverythingInside());
+    addItem('user', 'Contacts', () => {
+      void this.closeTabsBefore(() => this.createTab(AppContactsTab).open());
+    });
+    if(IS_CALL_SUPPORTED || IS_CONFERENCE_CALL_SUPPORTED) {
+      addItem('phone', 'Calls', () => {
+        void this.closeTabsBefore(() => this.createTab(AppCallsTab).open());
+      });
+    }
+    addItem('settings', 'Profile', () => {
+      void this.closeTabsBefore(() => this.createTab(AppSettingsTab).open());
+    });
+
+    this.sidebarEl.append(navigation);
+  }
+
   public initNavigation() {
     const navigationItem: NavigationItem = {
       type: 'global-search-focus',
