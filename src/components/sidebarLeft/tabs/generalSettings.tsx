@@ -28,6 +28,7 @@ import appDownloadManager from '@lib/appDownloadManager';
 import {hotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
 import {getTrippygramAppearance, updateTrippygramAppearance, resetTrippygramAppearance} from '@lib/trippygram/customization';
 import {getTrippygramProfiles, saveTrippygramProfile, loadTrippygramProfile, deleteTrippygramProfile, importTrippygramProfile} from '@lib/trippygram/profiles';
+import {listTrippygramAssets, saveTrippygramAsset, deleteTrippygramAsset, type TrippygramAsset, type TrippygramAssetKind} from '@lib/trippygram/assets';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Section 1 — text size, chat background, animations toggle, lite mode entry
@@ -544,6 +545,78 @@ const TrippygramCustomizationSection = () => {
   );
 };
 
+const TrippygramAssetsSection = () => {
+  const [assets, setAssets] = createSignal<TrippygramAsset[]>([]);
+  const [error, setError] = createSignal('');
+
+  onMount(() => {
+    void listTrippygramAssets().then(setAssets).catch((reason) => {
+      setError(reason instanceof Error ? reason.message : 'Asset storage is unavailable.');
+    });
+  });
+
+  const importAsset = async(kind: TrippygramAssetKind, file?: File) => {
+    if(!file) return;
+    setError('');
+    try {
+      setAssets(await saveTrippygramAsset(file, kind));
+    } catch(reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not import this file.');
+    }
+  };
+
+  const removeAsset = async(id: string) => {
+    try {
+      setAssets(await deleteTrippygramAsset(id));
+    } catch(reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not delete this file.');
+    }
+  };
+
+  return (
+    <Section name="Settings">
+      <div class="trippygram-customization__assets">
+        <div class="trippygram-customization__heading">Custom resources</div>
+        <p class="trippygram-customization__note">
+          Import sound files, PNG/WebP icons and font files. Files stay in this browser on this device.
+        </p>
+        <div class="trippygram-customization__asset-imports">
+          <label class="trippygram-customization__action">
+            Add sound
+            <input type="file" accept=".mp3,.ogg,.wav,.m4a,.aac,.webm,audio/*" onChange={(event) => importAsset('sound', event.currentTarget.files?.[0])} />
+          </label>
+          <label class="trippygram-customization__action">
+            Add icon
+            <input type="file" accept=".png,.webp,.ico,image/png,image/webp" onChange={(event) => importAsset('icon', event.currentTarget.files?.[0])} />
+          </label>
+          <label class="trippygram-customization__action">
+            Add font
+            <input type="file" accept=".woff2,.woff,.ttf,.otf,font/*" onChange={(event) => importAsset('font', event.currentTarget.files?.[0])} />
+          </label>
+        </div>
+        <Show when={error()}>
+          <p class="trippygram-customization__error" role="status">{error()}</p>
+        </Show>
+        <Show when={assets().length} fallback={<p class="trippygram-customization__note">No imported resources yet.</p>}>
+          <div class="trippygram-customization__asset-list">
+            <For each={assets()}>{(asset) =>
+              <div class="trippygram-customization__asset">
+                <div>
+                  <strong>{asset.name}</strong>
+                  <span>{asset.kind} · {(asset.size / 1024).toFixed(0)} KB</span>
+                </div>
+                <button type="button" class="trippygram-customization__action" onClick={() => removeAsset(asset.id)}>
+                  Remove
+                </button>
+              </div>
+            }</For>
+          </div>
+        </Show>
+      </div>
+    </Section>
+  );
+};
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Tab root
 // ─────────────────────────────────────────────────────────────────────────────
@@ -554,6 +627,7 @@ const GeneralSettings = () => {
       <SettingsSection />
       <ThemeSection />
       <TrippygramCustomizationSection />
+      <TrippygramAssetsSection />
       {IS_GEOLOCATION_SUPPORTED && <DistanceUnitsSection />}
       <TimeFormatSection />
     </>
