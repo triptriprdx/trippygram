@@ -62,7 +62,7 @@ export function updateTrippygramNavigationSettings(
   const next = {
     order: patch.order ? [...patch.order] : current.order,
     visible: {...current.visible, ...patch.visible},
-    iconSize: patch.iconSize === undefined ? current.iconSize : Math.min(30, Math.max(16, Number(patch.iconSize)))
+    iconSize: patch.iconSize === undefined || !Number.isFinite(Number(patch.iconSize)) ? current.iconSize : Math.min(30, Math.max(16, Number(patch.iconSize)))
   };
   const order = next.order.filter((item, index, list) =>
     TRIPPYGRAM_NAVIGATION_ITEMS.includes(item) && list.indexOf(item) === index
