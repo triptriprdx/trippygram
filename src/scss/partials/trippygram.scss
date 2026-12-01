@@ -194,3 +194,21 @@ body.trippygram-glass-enabled .chat-input {
   opacity: .45;
   cursor: default;
 }
+
+
+.trippygram-customization__import {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.trippygram-customization__import input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
