@@ -4,6 +4,8 @@
   --trippygram-glass-opacity: .72;
   --trippygram-glass-blur: 18px;
   --trippygram-radius: 22px;
+  --trippygram-shadow-strength: .55;
+  --trippygram-interface-scale: 1;
 }
 
 body.trippygram-glass-enabled #column-left,
@@ -12,6 +14,7 @@ body.trippygram-glass-enabled #column-right {
   backdrop-filter: blur(var(--trippygram-glass-blur));
   -webkit-backdrop-filter: blur(var(--trippygram-glass-blur));
   border-radius: var(--trippygram-radius);
+  box-shadow: 0 12px 40px rgb(0 0 0 / calc(var(--trippygram-shadow-strength) * .18));
 }
 
 body.trippygram-glass-enabled #column-left .sidebar,
@@ -58,4 +61,39 @@ body.trippygram-glass-enabled .chat-input {
   color: var(--secondary-text-color);
   text-align: end;
   font-variant-numeric: tabular-nums;
+}
+
+
+body.trippygram-glass-enabled .chat-topbar,
+body.trippygram-glass-enabled .chat-input {
+  border-color: color-mix(in srgb, var(--border-color) 70%, transparent);
+}
+
+body.trippygram-glass-enabled .chat-topbar {
+  box-shadow: 0 4px 18px rgb(0 0 0 / calc(var(--trippygram-shadow-strength) * .12));
+}
+
+body.trippygram-glass-enabled .chat-input {
+  box-shadow: 0 6px 24px rgb(0 0 0 / calc(var(--trippygram-shadow-strength) * .14));
+}
+
+.trippygram-customization__heading {
+  color: var(--primary-text-color);
+  font-size: calc(1rem * var(--trippygram-interface-scale));
+  font-weight: 650;
+  letter-spacing: .01em;
+}
+
+.trippygram-customization__control {
+  font-size: calc(var(--font-size) * var(--trippygram-interface-scale));
+}
+
+.trippygram-customization__reset {
+  min-height: 2.75rem;
+  padding: .65rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--trippygram-radius);
+  color: var(--primary-text-color);
+  background: var(--surface-color);
+  cursor: pointer;
 }
