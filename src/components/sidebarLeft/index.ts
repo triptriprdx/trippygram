@@ -567,6 +567,7 @@ export class AppSidebarLeft extends SidebarSlider {
     };
 
     const settings = getTrippygramNavigationSettings();
+    document.documentElement.style.setProperty('--trippygram-nav-icon-size', `${settings.iconSize}px`);
     for(const id of settings.order) {
       if(!settings.visible[id]) continue;
       if(id === 'calls' && !(IS_CALL_SUPPORTED || IS_CONFERENCE_CALL_SUPPORTED)) continue;
