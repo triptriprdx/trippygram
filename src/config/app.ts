@@ -35,7 +35,7 @@ const App = {
 
 // * "Telegram WebK 2.2 (681)" - how the app names itself, in the main menu and under Settings
 export function getAppVersionText() {
-  return `TRIPPYGRAM ${App.version} (${App.build})`;
+  return `TRIPPYGRAM Beta ${App.version} (${App.build})`;
 }
 
 if(App.isMainDomain) { // use Webogram credentials then
