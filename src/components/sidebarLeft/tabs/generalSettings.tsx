@@ -757,6 +757,18 @@ const TrippygramNavigationSection = () => {
       <div class="trippygram-customization__navigation">
         <div class="trippygram-customization__heading">Mobile navigation</div>
         <p class="trippygram-customization__note">Choose which tabs appear and change their order. Chats always stays enabled.</p>
+        <label class="trippygram-customization__control">
+          <span>Navigation icon size</span>
+          <input
+            aria-label="Navigation icon size"
+            type="range"
+            min="16"
+            max="30"
+            value={settings().iconSize}
+            onInput={(event) => setSettings(updateTrippygramNavigationSettings({iconSize: Number(event.currentTarget.value)}))}
+          />
+          <span class="trippygram-customization__value">{settings().iconSize}px</span>
+        </label>
         <For each={settings().order}>{(item) =>
           <div class="trippygram-customization__navigation-row">
             <label>
