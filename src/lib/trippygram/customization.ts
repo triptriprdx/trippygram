@@ -4,6 +4,8 @@ export type TrippygramAppearance = {
   glassOpacity: number;
   glassBlur: number;
   cornerRadius: number;
+  shadowStrength: number;
+  interfaceScale: number;
 };
 
 const STORAGE_KEY = 'trippygram.appearance.v1';
@@ -13,7 +15,9 @@ export const DEFAULT_TRIPPYGRAM_APPEARANCE: TrippygramAppearance = {
   glassEnabled: true,
   glassOpacity: 0.72,
   glassBlur: 18,
-  cornerRadius: 22
+  cornerRadius: 22,
+  shadowStrength: 55,
+  interfaceScale: 100
 };
 
 const clamp = (value: number, min: number, max: number) =>
@@ -29,7 +33,9 @@ export function getTrippygramAppearance(): TrippygramAppearance {
       glassEnabled: typeof saved.glassEnabled === 'boolean' ? saved.glassEnabled : DEFAULT_TRIPPYGRAM_APPEARANCE.glassEnabled,
       glassOpacity: clamp(Number(saved.glassOpacity), 0.35, 0.95),
       glassBlur: clamp(Number(saved.glassBlur), 0, 32),
-      cornerRadius: clamp(Number(saved.cornerRadius), 8, 32)
+      cornerRadius: clamp(Number(saved.cornerRadius), 8, 32),
+      shadowStrength: clamp(Number(saved.shadowStrength), 0, 100),
+      interfaceScale: clamp(Number(saved.interfaceScale), 90, 110)
     };
   } catch {
     return {...DEFAULT_TRIPPYGRAM_APPEARANCE};
@@ -46,6 +52,8 @@ export function applyTrippygramAppearance(settings = getTrippygramAppearance()) 
   root.style.setProperty('--trippygram-glass-opacity', String(settings.glassOpacity));
   root.style.setProperty('--trippygram-glass-blur', `${settings.glassBlur}px`);
   root.style.setProperty('--trippygram-radius', `${settings.cornerRadius}px`);
+  root.style.setProperty('--trippygram-shadow-strength', String(settings.shadowStrength / 100));
+  root.style.setProperty('--trippygram-interface-scale', String(settings.interfaceScale / 100));
   root.style.setProperty('--primary-color', settings.accentColor);
   root.style.setProperty('--primary-color-rgb', `${red}, ${green}, ${blue}`);
   root.style.setProperty('--main-column-border-radius', `${settings.cornerRadius}px`);
@@ -60,6 +68,8 @@ export function updateTrippygramAppearance(patch: Partial<TrippygramAppearance>)
   next.glassOpacity = clamp(next.glassOpacity, 0.35, 0.95);
   next.glassBlur = clamp(next.glassBlur, 0, 32);
   next.cornerRadius = clamp(next.cornerRadius, 8, 32);
+  next.shadowStrength = clamp(next.shadowStrength, 0, 100);
+  next.interfaceScale = clamp(next.interfaceScale, 90, 110);
   if(!/^#[0-9a-f]{6}$/i.test(next.accentColor)) next.accentColor = DEFAULT_TRIPPYGRAM_APPEARANCE.accentColor;
 
   try {
