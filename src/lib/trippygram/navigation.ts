@@ -52,7 +52,7 @@ export function getTrippygramNavigationSettings(): TrippygramNavigationSettings 
 }
 
 export function updateTrippygramNavigationSettings(
-  patch: Partial<TrippygramNavigationSettings>
+  patch: {order?: TrippygramNavigationItem[]; visible?: Partial<Record<TrippygramNavigationItem, boolean>>}
 ) {
   const current = getTrippygramNavigationSettings();
   const next = {
