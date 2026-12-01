@@ -13,6 +13,9 @@ type StoredAsset = TrippygramAsset & {blob: Blob};
 
 const DATABASE_NAME = 'trippygram-assets';
 const STORE_NAME = 'assets';
+const ACTIVE_FONT_KEY = 'trippygram.active-font.v1';
+let activeFontFace: FontFace | undefined;
+let activeFontUrl: string | undefined;
 
 const RULES: Record<TrippygramAssetKind, {extensions: string[]; mime: string[]; maxSize: number}> = {
   sound: {
@@ -61,6 +64,65 @@ export function validateTrippygramAsset(file: File, kind: TrippygramAssetKind) {
   if(file.size <= 0 || file.size > rule.maxSize) return `File must be smaller than ${Math.round(rule.maxSize / 1024 / 1024)} MB.`;
   if(file.type && !rule.mime.includes(file.type.toLowerCase())) return 'The file type does not match the selected resource category.';
   return undefined;
+}
+
+export async function getTrippygramAsset(id: string): Promise<StoredAsset | undefined> {
+  const database = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const request = database.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get(id);
+    request.onsuccess = () => {
+      database.close();
+      resolve(request.result as StoredAsset | undefined);
+    };
+    request.onerror = () => {
+      database.close();
+      reject(request.error || new Error('Could not read this asset.'));
+    };
+  });
+}
+
+export async function applyTrippygramFont(id: string) {
+  const asset = await getTrippygramAsset(id);
+  if(!asset || asset.kind !== 'font') throw new Error('Choose an imported font file.');
+
+  const family = `TRIPPYGRAM_${id.replace(/[^a-z0-9]/gi, '')}`;
+  const url = URL.createObjectURL(asset.blob);
+  const font = new FontFace(family, `url("${url}")`);
+  try {
+    await font.load();
+    if(activeFontFace) document.fonts.delete(activeFontFace);
+    if(activeFontUrl) URL.revokeObjectURL(activeFontUrl);
+    document.fonts.add(font);
+    document.documentElement.style.setProperty('--font-regular', `${family}, system-ui, sans-serif`);
+    activeFontFace = font;
+    activeFontUrl = url;
+    localStorage.setItem(ACTIVE_FONT_KEY, id);
+  } catch(error) {
+    URL.revokeObjectURL(url);
+    throw error;
+  }
+}
+
+export function resetTrippygramFont() {
+  if(activeFontFace) document.fonts.delete(activeFontFace);
+  if(activeFontUrl) URL.revokeObjectURL(activeFontUrl);
+  activeFontFace = undefined;
+  activeFontUrl = undefined;
+  document.documentElement.style.removeProperty('--font-regular');
+  try {
+    localStorage.removeItem(ACTIVE_FONT_KEY);
+  } catch {
+    // The default font remains available.
+  }
+}
+
+export async function restoreTrippygramFont() {
+  try {
+    const id = localStorage.getItem(ACTIVE_FONT_KEY);
+    if(id) await applyTrippygramFont(id);
+  } catch {
+    resetTrippygramFont();
+  }
 }
 
 export async function listTrippygramAssets(): Promise<TrippygramAsset[]> {
