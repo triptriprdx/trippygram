@@ -35,4 +35,4 @@ jobs:
         run: pnpm run typecheck
 
       - name: Production bundle
-        run: pnpm exec vite build
+        run: node scripts/vercel-build.cjs
