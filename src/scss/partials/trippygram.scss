@@ -365,3 +365,65 @@ html {
 #column-left .trippygram-bottom-nav__item {
   min-height: calc(3.2rem * var(--trippygram-interface-scale, 1));
 }
+
+
+.trippygram-customization__motion {
+  display: grid;
+  gap: .75rem;
+}
+
+.trippygram-customization__motion .trippygram-customization__navigation-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  color: var(--primary-text-color);
+  font-size: calc(var(--font-size) * var(--trippygram-interface-scale, 1));
+}
+
+.trippygram-customization__motion input[type="checkbox"] {
+  accent-color: var(--trippygram-accent-color);
+}
+
+body:not(.trippygram-motion-disabled) .btn,
+body:not(.trippygram-motion-disabled) .btn-circle,
+body:not(.trippygram-motion-disabled) button,
+body:not(.trippygram-motion-disabled) .chat-topbar,
+body:not(.trippygram-motion-disabled) .chat-input {
+  transition-duration: var(--trippygram-motion-duration, .22s);
+}
+
+body.trippygram-motion-disabled *,
+body.trippygram-motion-disabled *::before,
+body.trippygram-motion-disabled *::after {
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+  scroll-behavior: auto !important;
+}
+
+body.trippygram-screen-transitions-disabled .sidebar-slider,
+body.trippygram-screen-transitions-disabled .tabs-container,
+body.trippygram-screen-transitions-disabled .popup,
+body.trippygram-screen-transitions-disabled .popup-container,
+body.trippygram-screen-transitions-disabled .overlay {
+  animation: none !important;
+  transition: none !important;
+}
+
+body.trippygram-chat-transitions-disabled .bubble,
+body.trippygram-chat-transitions-disabled .message,
+body.trippygram-chat-transitions-disabled .chat-topbar,
+body.trippygram-chat-transitions-disabled .chat-input,
+body.trippygram-chat-transitions-disabled .chatlist {
+  animation: none !important;
+  transition: none !important;
+}
+
+body.trippygram-button-transitions-disabled .btn,
+body.trippygram-button-transitions-disabled .btn-circle,
+body.trippygram-button-transitions-disabled button {
+  animation: none !important;
+  transition: none !important;
+}
