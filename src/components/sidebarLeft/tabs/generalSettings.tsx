@@ -413,6 +413,30 @@ const TrippygramCustomizationSection = () => {
           />
           <span class="trippygram-customization__value">{appearance().cornerRadius}px</span>
         </label>
+        <label class="trippygram-customization__control">
+          <span>Shadow strength</span>
+          <input
+            aria-label="Shadow strength"
+            type="range"
+            min="0"
+            max="100"
+            value={appearance().shadowStrength}
+            onInput={(event) => update({shadowStrength: Number(event.currentTarget.value)})}
+          />
+          <span class="trippygram-customization__value">{appearance().shadowStrength}%</span>
+        </label>
+        <label class="trippygram-customization__control">
+          <span>Interface scale</span>
+          <input
+            aria-label="Interface scale"
+            type="range"
+            min="90"
+            max="110"
+            value={appearance().interfaceScale}
+            onInput={(event) => update({interfaceScale: Number(event.currentTarget.value)})}
+          />
+          <span class="trippygram-customization__value">{appearance().interfaceScale}%</span>
+        </label>
         <button type="button" class="trippygram-customization__reset" onClick={reset}>
           Reset TRIPPYGRAM appearance
         </button>
