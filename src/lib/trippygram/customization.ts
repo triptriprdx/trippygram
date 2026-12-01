@@ -6,7 +6,6 @@ export type TrippygramAppearance = {
   glassOpacity: number;
   glassBlur: number;
   cornerRadius: number;
-  bubbleRadius: number;
   shadowStrength: number;
   interfaceScale: number;
 };
@@ -21,7 +20,6 @@ export const DEFAULT_TRIPPYGRAM_APPEARANCE: TrippygramAppearance = {
   glassOpacity: 0.72,
   glassBlur: 18,
   cornerRadius: 22,
-  bubbleRadius: 18,
   shadowStrength: 55,
   interfaceScale: 100
 };
@@ -42,7 +40,6 @@ export function getTrippygramAppearance(): TrippygramAppearance {
       glassOpacity: clamp(Number(saved.glassOpacity), 0.35, 0.95),
       glassBlur: clamp(Number(saved.glassBlur), 0, 32),
       cornerRadius: clamp(Number(saved.cornerRadius), 8, 32),
-      bubbleRadius: saved.bubbleRadius === undefined ? DEFAULT_TRIPPYGRAM_APPEARANCE.bubbleRadius : clamp(Number(saved.bubbleRadius), 8, 28),
       shadowStrength: saved.shadowStrength === undefined ? DEFAULT_TRIPPYGRAM_APPEARANCE.shadowStrength : clamp(Number(saved.shadowStrength), 0, 100),
       interfaceScale: saved.interfaceScale === undefined ? DEFAULT_TRIPPYGRAM_APPEARANCE.interfaceScale : clamp(Number(saved.interfaceScale), 90, 110)
     };
@@ -61,7 +58,6 @@ export function applyTrippygramAppearance(settings = getTrippygramAppearance()) 
   root.style.setProperty('--trippygram-glass-opacity', String(settings.glassOpacity));
   root.style.setProperty('--trippygram-glass-blur', `${settings.glassBlur}px`);
   root.style.setProperty('--trippygram-radius', `${settings.cornerRadius}px`);
-  root.style.setProperty('--trippygram-bubble-radius', `${settings.bubbleRadius}px`);
   root.style.setProperty('--trippygram-shadow-strength', String(settings.shadowStrength / 100));
   root.style.setProperty('--trippygram-interface-scale', String(settings.interfaceScale / 100));
   root.style.setProperty('--primary-color', settings.accentColor);
@@ -83,7 +79,6 @@ export function updateTrippygramAppearance(patch: Partial<TrippygramAppearance>)
   next.glassOpacity = clamp(next.glassOpacity, 0.35, 0.95);
   next.glassBlur = clamp(next.glassBlur, 0, 32);
   next.cornerRadius = clamp(next.cornerRadius, 8, 32);
-  next.bubbleRadius = clamp(next.bubbleRadius, 8, 28);
   next.shadowStrength = clamp(next.shadowStrength, 0, 100);
   next.interfaceScale = clamp(next.interfaceScale, 90, 110);
   if(!/^#[0-9a-f]{6}$/i.test(next.accentColor)) next.accentColor = DEFAULT_TRIPPYGRAM_APPEARANCE.accentColor;
