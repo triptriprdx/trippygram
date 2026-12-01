@@ -513,11 +513,9 @@ export class AppSidebarLeft extends SidebarSlider {
     navigation.setAttribute('aria-label', 'Main navigation');
 
     const addItem = (icon: string, label: string, onClick: () => void) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'trippygram-bottom-nav__item';
+      const button = ButtonIcon(icon, {noRipple: true});
+      button.classList.add('trippygram-bottom-nav__item');
       button.setAttribute('aria-label', label);
-      button.append(ButtonIcon(icon, {noRipple: true}));
       const caption = document.createElement('span');
       caption.textContent = label;
       button.append(caption);
