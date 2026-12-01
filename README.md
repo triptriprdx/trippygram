@@ -1,4 +1,4 @@
-# TRIPPYGRAM
+# TRIPPYGRAM Beta
 
 TRIPPYGRAM is a mobile-first customization fork of [Telegram Web K](https://github.com/morethanwords/tweb). The project keeps the upstream messaging client and adds a customizable glass-style interface.
 
@@ -11,7 +11,7 @@ TRIPPYGRAM is a mobile-first customization fork of [Telegram Web K](https://gith
 - A validated local resource library for sound files, PNG/WebP icons and font files, stored in IndexedDB; imported fonts can be applied and sounds/icons previewed.
 - Progressive Web App metadata inherited from Telegram Web K; iPhone installation is intended through Safari's **Add to Home Screen**.
 
-This is an active work in progress. A successful typecheck does not mean every screen has been visually tested on iPhone. Some iOS browser/PWA capabilities, including background notifications and custom notification sounds, are limited by the platform.
+This repository currently represents the **Beta development build**, not a published or device-verified release. The upstream Telegram Web K sign-in and messaging client are retained, but a successful build alone does not confirm that login works on a hosted domain. Before inviting testers, configure the app credentials, publish the site over HTTPS, and verify sign-in and basic messaging on iPhone. Some iOS browser/PWA capabilities, including background notifications and custom notification sounds, are limited by the platform.
 
 ## Development
 
@@ -25,14 +25,14 @@ pnpm start
 For a production build:
 
 ```bash
-node build
+pnpm run build
 ```
 
 The generated production files are served from the project's public output as described by the upstream build scripts.
 
 ## Deployment prerequisites
 
-A hosted build needs Telegram's client credentials: `VITE_API_ID` and `VITE_API_HASH`. Use credentials belonging to the app owner and add them as Vercel environment variables; do not commit them to the repository. Push notification support may also need a `VITE_PUSH_SERVER_KEY`.
+A hosted build needs Telegram API credentials: `VITE_API_ID` and `VITE_API_HASH`. The app owner must obtain/authorize these credentials and add them as Vercel environment variables for **Production**, **Preview**, and **Development** as needed. Never commit credentials or paste them into issues or chat. Without valid values, the site may build but Telegram authorization will not work. Push notification support may also need a `VITE_PUSH_SERVER_KEY`.
 
 ## Upstream and licensing
 
