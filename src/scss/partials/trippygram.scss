@@ -145,8 +145,8 @@ body.trippygram-glass-enabled .chat-input {
   }
 
   #column-left .trippygram-bottom-nav__item .icon {
-    width: 1.35rem;
-    height: 1.35rem;
+    width: var(--trippygram-nav-icon-size, 22px);
+    height: var(--trippygram-nav-icon-size, 22px);
   }
 
   #column-left #chatlist-container,
