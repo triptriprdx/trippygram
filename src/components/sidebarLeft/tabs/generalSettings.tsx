@@ -30,6 +30,7 @@ import {getTrippygramAppearance, updateTrippygramAppearance, resetTrippygramAppe
 import {getTrippygramProfiles, saveTrippygramProfile, loadTrippygramProfile, deleteTrippygramProfile, importTrippygramProfile} from '@lib/trippygram/profiles';
 import {listTrippygramAssets, getTrippygramAsset, saveTrippygramAsset, deleteTrippygramAsset, applyTrippygramFont, resetTrippygramFont, type TrippygramAsset, type TrippygramAssetKind} from '@lib/trippygram/assets';
 import {getTrippygramNavigationSettings, updateTrippygramNavigationSettings, resetTrippygramNavigationSettings, type TrippygramNavigationItem} from '@lib/trippygram/navigation';
+import {getTrippygramMotionSettings, updateTrippygramMotionSettings, resetTrippygramMotionSettings} from '@lib/trippygram/motion';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Section 1 — text size, chat background, animations toggle, lite mode entry
@@ -570,6 +571,57 @@ const TrippygramCustomizationSection = () => {
   );
 };
 
+const TrippygramMotionSection = () => {
+  const [settings, setSettings] = createSignal(getTrippygramMotionSettings());
+
+  const update = (patch: Partial<ReturnType<typeof getTrippygramMotionSettings>>) => {
+    setSettings(updateTrippygramMotionSettings(patch));
+  };
+
+  const reset = () => setSettings(resetTrippygramMotionSettings());
+
+  return (
+    <Section name="Settings">
+      <div class="trippygram-customization__motion">
+        <div class="trippygram-customization__heading">Animations and transitions</div>
+        <label class="trippygram-customization__navigation-row">
+          <span>Enable animations</span>
+          <input type="checkbox" checked={settings().enabled} onChange={(event) => update({enabled: event.currentTarget.checked})} />
+        </label>
+        <label class="trippygram-customization__control">
+          <span>Animation speed</span>
+          <input
+            aria-label="Animation speed"
+            type="range"
+            min="0.5"
+            max="1.5"
+            step="0.1"
+            value={settings().speed}
+            onInput={(event) => update({speed: Number(event.currentTarget.value)})}
+          />
+          <span class="trippygram-customization__value">{settings().speed.toFixed(1)}×</span>
+        </label>
+        <div class="trippygram-customization__heading">Individual transitions</div>
+        <label class="trippygram-customization__navigation-row">
+          <span>Screen and panel transitions</span>
+          <input type="checkbox" checked={settings().screenTransitions} disabled={!settings().enabled} onChange={(event) => update({screenTransitions: event.currentTarget.checked})} />
+        </label>
+        <label class="trippygram-customization__navigation-row">
+          <span>Chat and message transitions</span>
+          <input type="checkbox" checked={settings().chatTransitions} disabled={!settings().enabled} onChange={(event) => update({chatTransitions: event.currentTarget.checked})} />
+        </label>
+        <label class="trippygram-customization__navigation-row">
+          <span>Button transitions</span>
+          <input type="checkbox" checked={settings().buttonTransitions} disabled={!settings().enabled} onChange={(event) => update({buttonTransitions: event.currentTarget.checked})} />
+        </label>
+        <button type="button" class="trippygram-customization__action" onClick={reset}>
+          Reset animation settings
+        </button>
+      </div>
+    </Section>
+  );
+};
+
 const TrippygramAssetsSection = () => {
   const [assets, setAssets] = createSignal<TrippygramAsset[]>([]);
   const [error, setError] = createSignal('');
@@ -816,6 +868,7 @@ const GeneralSettings = () => {
       <SettingsSection />
       <ThemeSection />
       <TrippygramCustomizationSection />
+      <TrippygramMotionSection />
       <TrippygramNavigationSection />
       <TrippygramAssetsSection />
       {IS_GEOLOCATION_SUPPORTED && <DistanceUnitsSection />}
