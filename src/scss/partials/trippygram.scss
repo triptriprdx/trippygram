@@ -120,11 +120,6 @@ body.trippygram-glass-enabled .chat-input {
     backdrop-filter: blur(24px);
   }
 
-  #column-left.has-open-tabs .trippygram-bottom-nav,
-  #column-left.force-hide-large-content .trippygram-bottom-nav {
-    display: none;
-  }
-
   #column-left .trippygram-bottom-nav__item {
     display: flex;
     flex: 1 1 0;
@@ -152,7 +147,8 @@ body.trippygram-glass-enabled .chat-input {
     height: 1.35rem;
   }
 
-  #column-left #chatlist-container {
+  #column-left #chatlist-container,
+  #column-left .item-secondary {
     padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
