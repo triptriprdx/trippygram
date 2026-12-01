@@ -519,11 +519,21 @@ export class AppSidebarLeft extends SidebarSlider {
       const caption = document.createElement('span');
       caption.textContent = label;
       button.append(caption);
-      attachClickEvent(button, onClick);
+      attachClickEvent(button, () => {
+        navigation.querySelectorAll('.trippygram-bottom-nav__item').forEach((item) => {
+          item.classList.remove('is-active');
+          item.removeAttribute('aria-current');
+        });
+        button.classList.add('is-active');
+        button.setAttribute('aria-current', 'page');
+        onClick();
+      });
       navigation.append(button);
     };
 
-    addItem('savedmessages', 'Chats', () => this.closeEverythingInside());
+    const chatsButton = addItem('savedmessages', 'Chats', () => this.closeEverythingInside());
+    chatsButton.classList.add('is-active');
+    chatsButton.setAttribute('aria-current', 'page');
     addItem('user', 'Contacts', () => {
       void this.closeTabsBefore(() => this.createTab(AppContactsTab).open());
     });
