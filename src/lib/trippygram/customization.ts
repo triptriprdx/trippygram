@@ -34,6 +34,8 @@ export function getTrippygramAppearance(): TrippygramAppearance {
 
     return {
       accentColor: /^#[0-9a-f]{6}$/i.test(saved.accentColor) ? saved.accentColor : DEFAULT_TRIPPYGRAM_APPEARANCE.accentColor,
+      backgroundColor: typeof saved.backgroundColor === 'string' && /^#[0-9a-f]{6}$/i.test(saved.backgroundColor) ? saved.backgroundColor : null,
+      textColor: typeof saved.textColor === 'string' && /^#[0-9a-f]{6}$/i.test(saved.textColor) ? saved.textColor : null,
       glassEnabled: typeof saved.glassEnabled === 'boolean' ? saved.glassEnabled : DEFAULT_TRIPPYGRAM_APPEARANCE.glassEnabled,
       glassOpacity: clamp(Number(saved.glassOpacity), 0.35, 0.95),
       glassBlur: clamp(Number(saved.glassBlur), 0, 32),
@@ -80,6 +82,8 @@ export function updateTrippygramAppearance(patch: Partial<TrippygramAppearance>)
   next.shadowStrength = clamp(next.shadowStrength, 0, 100);
   next.interfaceScale = clamp(next.interfaceScale, 90, 110);
   if(!/^#[0-9a-f]{6}$/i.test(next.accentColor)) next.accentColor = DEFAULT_TRIPPYGRAM_APPEARANCE.accentColor;
+  if(next.backgroundColor !== null && (typeof next.backgroundColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(next.backgroundColor))) next.backgroundColor = null;
+  if(next.textColor !== null && (typeof next.textColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(next.textColor))) next.textColor = null;
 
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
