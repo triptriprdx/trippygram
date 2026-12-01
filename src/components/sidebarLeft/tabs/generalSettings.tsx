@@ -381,7 +381,7 @@ const TrippygramCustomizationSection = () => {
   };
 
   const importProfileFile = (file?: File) => {
-    if(!file) return;
+    if(!file || file.size > 64 * 1024) return;
     const reader = new FileReader();
     reader.onload = () => {
       try {
