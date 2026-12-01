@@ -1,0 +1,116 @@
+export type TrippygramAssetKind = 'sound' | 'icon' | 'font';
+
+export type TrippygramAsset = {
+  id: string;
+  name: string;
+  kind: TrippygramAssetKind;
+  size: number;
+  type: string;
+  addedAt: number;
+};
+
+type StoredAsset = TrippygramAsset & {blob: Blob};
+
+const DATABASE_NAME = 'trippygram-assets';
+const STORE_NAME = 'assets';
+
+const RULES: Record<TrippygramAssetKind, {extensions: string[]; mime: string[]; maxSize: number}> = {
+  sound: {
+    extensions: ['mp3', 'ogg', 'wav', 'm4a', 'aac', 'webm'],
+    mime: ['audio/mpeg', 'audio/ogg', 'audio/wav', 'audio/x-wav', 'audio/mp4', 'audio/aac', 'audio/webm'],
+    maxSize: 5 * 1024 * 1024
+  },
+  icon: {
+    extensions: ['png', 'webp', 'ico'],
+    mime: ['image/png', 'image/webp', 'image/x-icon', 'image/vnd.microsoft.icon'],
+    maxSize: 1 * 1024 * 1024
+  },
+  font: {
+    extensions: ['woff2', 'woff', 'ttf', 'otf'],
+    mime: ['font/woff2', 'font/woff', 'font/ttf', 'font/otf', 'application/font-woff', 'application/octet-stream'],
+    maxSize: 3 * 1024 * 1024
+  }
+};
+
+function openDatabase(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    if(typeof indexedDB === 'undefined') {
+      reject(new Error('Local asset storage is unavailable in this browser.'));
+      return;
+    }
+    const request = indexedDB.open(DATABASE_NAME, 1);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if(!database.objectStoreNames.contains(STORE_NAME)) {
+        database.createObjectStore(STORE_NAME, {keyPath: 'id'});
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('Could not open asset storage.'));
+  });
+}
+
+function extensionOf(name: string) {
+  return name.split('.').pop()?.toLowerCase() || '';
+}
+
+export function validateTrippygramAsset(file: File, kind: TrippygramAssetKind) {
+  const rule = RULES[kind];
+  const extension = extensionOf(file.name);
+  if(!rule.extensions.includes(extension)) return 'Unsupported file format.';
+  if(file.size <= 0 || file.size > rule.maxSize) return `File must be smaller than ${Math.round(rule.maxSize / 1024 / 1024)} MB.`;
+  if(file.type && !rule.mime.includes(file.type.toLowerCase())) return 'The file type does not match the selected resource category.';
+  return undefined;
+}
+
+export async function listTrippygramAssets(): Promise<TrippygramAsset[]> {
+  const database = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const request = database.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
+    request.onsuccess = () => {
+      database.close();
+      resolve((request.result as StoredAsset[]).map(({blob: _blob, ...asset}) => asset).sort((a, b) => b.addedAt - a.addedAt));
+    };
+    request.onerror = () => {
+      database.close();
+      reject(request.error || new Error('Could not read saved assets.'));
+    };
+  });
+}
+
+export async function saveTrippygramAsset(file: File, kind: TrippygramAssetKind): Promise<TrippygramAsset[]> {
+  const validationError = validateTrippygramAsset(file, kind);
+  if(validationError) throw new Error(validationError);
+
+  const database = await openDatabase();
+  const id = `${kind}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  await new Promise<void>((resolve, reject) => {
+    const transaction = database.transaction(STORE_NAME, 'readwrite');
+    transaction.objectStore(STORE_NAME).put({
+      id,
+      name: file.name,
+      kind,
+      size: file.size,
+      type: file.type,
+      addedAt: Date.now(),
+      blob: file
+    } satisfies StoredAsset);
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error || new Error('Could not save this asset.'));
+    transaction.onabort = () => reject(transaction.error || new Error('Asset save was cancelled.'));
+  });
+  database.close();
+  return listTrippygramAssets();
+}
+
+export async function deleteTrippygramAsset(id: string): Promise<TrippygramAsset[]> {
+  const database = await openDatabase();
+  await new Promise<void>((resolve, reject) => {
+    const transaction = database.transaction(STORE_NAME, 'readwrite');
+    transaction.objectStore(STORE_NAME).delete(id);
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error || new Error('Could not delete this asset.'));
+  });
+  database.close();
+  return listTrippygramAssets();
+}
