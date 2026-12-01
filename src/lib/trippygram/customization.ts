@@ -1,5 +1,7 @@
 export type TrippygramAppearance = {
   accentColor: string;
+  backgroundColor: string | null;
+  textColor: string | null;
   glassEnabled: boolean;
   glassOpacity: number;
   glassBlur: number;
@@ -12,6 +14,8 @@ const STORAGE_KEY = 'trippygram.appearance.v1';
 
 export const DEFAULT_TRIPPYGRAM_APPEARANCE: TrippygramAppearance = {
   accentColor: '#5b8cff',
+  backgroundColor: null,
+  textColor: null,
   glassEnabled: true,
   glassOpacity: 0.72,
   glassBlur: 18,
@@ -55,6 +59,10 @@ export function applyTrippygramAppearance(settings = getTrippygramAppearance()) 
   root.style.setProperty('--trippygram-shadow-strength', String(settings.shadowStrength / 100));
   root.style.setProperty('--trippygram-interface-scale', String(settings.interfaceScale / 100));
   root.style.setProperty('--primary-color', settings.accentColor);
+  if(settings.backgroundColor) root.style.setProperty('--surface-color', settings.backgroundColor);
+  else root.style.removeProperty('--surface-color');
+  if(settings.textColor) root.style.setProperty('--primary-text-color', settings.textColor);
+  else root.style.removeProperty('--primary-text-color');
   root.style.setProperty('--primary-color-rgb', `${red}, ${green}, ${blue}`);
   root.style.setProperty('--main-column-border-radius', `${settings.cornerRadius}px`);
 
