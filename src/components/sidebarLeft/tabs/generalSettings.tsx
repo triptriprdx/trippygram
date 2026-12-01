@@ -26,6 +26,7 @@ import ChatThemesPicker from '@components/chatThemesPicker';
 import ChatBackgroundStore from '@lib/chatBackgroundStore';
 import appDownloadManager from '@lib/appDownloadManager';
 import {hotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
+import {getTrippygramAppearance, updateTrippygramAppearance, resetTrippygramAppearance} from '@lib/trippygram/customization';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Section 1 — text size, chat background, animations toggle, lite mode entry
@@ -344,6 +345,82 @@ const TimeFormatSection = () => {
   );
 };
 
+
+const TrippygramCustomizationSection = () => {
+  const [appearance, setAppearance] = createSignal(getTrippygramAppearance());
+
+  const update = (patch: Partial<ReturnType<typeof getTrippygramAppearance>>) => {
+    setAppearance(updateTrippygramAppearance(patch));
+  };
+
+  const reset = () => setAppearance(resetTrippygramAppearance());
+
+  return (
+    <Section name="Settings">
+      <div class="trippygram-customization">
+        <div class="trippygram-customization__heading">TRIPPYGRAM appearance</div>
+        <label class="trippygram-customization__control">
+          <span>Accent colour</span>
+          <input
+            aria-label="Accent colour"
+            type="color"
+            value={appearance().accentColor}
+            onInput={(event) => update({accentColor: event.currentTarget.value})}
+          />
+        </label>
+        <label class="trippygram-customization__control">
+          <span>Glass effect</span>
+          <input
+            aria-label="Glass effect"
+            type="checkbox"
+            checked={appearance().glassEnabled}
+            onChange={(event) => update({glassEnabled: event.currentTarget.checked})}
+          />
+        </label>
+        <label class="trippygram-customization__control">
+          <span>Glass transparency</span>
+          <input
+            aria-label="Glass transparency"
+            type="range"
+            min="35"
+            max="95"
+            value={Math.round(appearance().glassOpacity * 100)}
+            onInput={(event) => update({glassOpacity: Number(event.currentTarget.value) / 100})}
+          />
+          <span class="trippygram-customization__value">{Math.round(appearance().glassOpacity * 100)}%</span>
+        </label>
+        <label class="trippygram-customization__control">
+          <span>Glass blur</span>
+          <input
+            aria-label="Glass blur"
+            type="range"
+            min="0"
+            max="32"
+            value={appearance().glassBlur}
+            onInput={(event) => update({glassBlur: Number(event.currentTarget.value)})}
+          />
+          <span class="trippygram-customization__value">{appearance().glassBlur}px</span>
+        </label>
+        <label class="trippygram-customization__control">
+          <span>Corner radius</span>
+          <input
+            aria-label="Corner radius"
+            type="range"
+            min="8"
+            max="32"
+            value={appearance().cornerRadius}
+            onInput={(event) => update({cornerRadius: Number(event.currentTarget.value)})}
+          />
+          <span class="trippygram-customization__value">{appearance().cornerRadius}px</span>
+        </label>
+        <button type="button" class="trippygram-customization__reset" onClick={reset}>
+          Reset TRIPPYGRAM appearance
+        </button>
+      </div>
+    </Section>
+  );
+};
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Tab root
 // ─────────────────────────────────────────────────────────────────────────────
@@ -353,6 +430,7 @@ const GeneralSettings = () => {
     <>
       <SettingsSection />
       <ThemeSection />
+      <TrippygramCustomizationSection />
       {IS_GEOLOCATION_SUPPORTED && <DistanceUnitsSection />}
       <TimeFormatSection />
     </>
