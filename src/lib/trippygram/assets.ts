@@ -96,7 +96,11 @@ export async function applyTrippygramFont(id: string) {
     document.documentElement.style.setProperty('--font-regular', `${family}, system-ui, sans-serif`);
     activeFontFace = font;
     activeFontUrl = url;
-    localStorage.setItem(ACTIVE_FONT_KEY, id);
+    try {
+      localStorage.setItem(ACTIVE_FONT_KEY, id);
+    } catch {
+      // The selected font remains active for this session if storage is blocked.
+    }
   } catch(error) {
     URL.revokeObjectURL(url);
     throw error;
