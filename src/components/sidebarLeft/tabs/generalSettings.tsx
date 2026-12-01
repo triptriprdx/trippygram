@@ -419,6 +419,30 @@ const TrippygramCustomizationSection = () => {
           />
         </label>
         <label class="trippygram-customization__control">
+          <span>Background colour</span>
+          <input
+            aria-label="Background colour"
+            type="color"
+            value={appearance().backgroundColor || '#ffffff'}
+            onInput={(event) => update({backgroundColor: event.currentTarget.value})}
+          />
+        </label>
+        <button type="button" class="trippygram-customization__action" onClick={() => update({backgroundColor: null})}>
+          Use theme background
+        </button>
+        <label class="trippygram-customization__control">
+          <span>Text colour</span>
+          <input
+            aria-label="Text colour"
+            type="color"
+            value={appearance().textColor || '#202124'}
+            onInput={(event) => update({textColor: event.currentTarget.value})}
+          />
+        </label>
+        <button type="button" class="trippygram-customization__action" onClick={() => update({textColor: null})}>
+          Use theme text
+        </button>
+        <label class="trippygram-customization__control">
           <span>Glass effect</span>
           <input
             aria-label="Glass effect"
