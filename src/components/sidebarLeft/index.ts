@@ -116,6 +116,7 @@ import IS_CONFERENCE_CALL_SUPPORTED from '@environment/conferenceCallSupport';
 import IS_CALL_SUPPORTED from '@environment/callSupport';
 import {bindManagersToSession} from '@lib/accounts/bindManagersToAccount';
 import {getTrippygramNavigationSettings, type TrippygramNavigationItem} from '@lib/trippygram/navigation';
+import {getTrippygramAsset} from '@lib/trippygram/assets';
 import verifyMenuItem from '@helpers/verifyMenuItem';
 import {isWalletAvailable, isWalletReleased} from '@lib/wallet/release';
 
@@ -511,6 +512,7 @@ export class AppSidebarLeft extends SidebarSlider {
    * Focus search input by pressing Escape
    */
   private createTrippygramBottomNavigation() {
+    this.trippygramBottomNavigation?.querySelectorAll<HTMLImageElement>('img[data-trippygram-icon-url]').forEach((image) => URL.revokeObjectURL(image.src));
     this.trippygramBottomNavigation?.remove();
 
     const navigation = document.createElement('nav');
@@ -573,6 +575,18 @@ export class AppSidebarLeft extends SidebarSlider {
       if(id === 'calls' && !(IS_CALL_SUPPORTED || IS_CONFERENCE_CALL_SUPPORTED)) continue;
       const item = actions[id];
       const button = addItem(item.icon, item.label, item.onClick);
+      const customIconId = settings.customIcons[id];
+      if(customIconId) {
+        void getTrippygramAsset(customIconId).then((asset) => {
+          if(!asset || asset.kind !== 'icon' || !button.isConnected) return;
+          const image = document.createElement('img');
+          image.src = URL.createObjectURL(asset.blob);
+          image.alt = '';
+          image.dataset.trippygramIconUrl = 'true';
+          button.dataset.customIcon = 'true';
+          button.prepend(image);
+        }).catch(() => undefined);
+      }
       if(id === 'chats') {
         button.classList.add('is-active');
         button.setAttribute('aria-current', 'page');
