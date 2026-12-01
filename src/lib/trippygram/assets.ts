@@ -20,7 +20,7 @@ let activeFontUrl: string | undefined;
 const RULES: Record<TrippygramAssetKind, {extensions: string[]; mime: string[]; maxSize: number}> = {
   sound: {
     extensions: ['mp3', 'ogg', 'wav', 'm4a', 'aac', 'webm'],
-    mime: ['audio/mpeg', 'audio/ogg', 'audio/wav', 'audio/x-wav', 'audio/mp4', 'audio/aac', 'audio/webm'],
+    mime: ['audio/mpeg', 'audio/ogg', 'audio/wav', 'audio/x-wav', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/webm', 'application/octet-stream'],
     maxSize: 5 * 1024 * 1024
   },
   icon: {
@@ -30,7 +30,7 @@ const RULES: Record<TrippygramAssetKind, {extensions: string[]; mime: string[]; 
   },
   font: {
     extensions: ['woff2', 'woff', 'ttf', 'otf'],
-    mime: ['font/woff2', 'font/woff', 'font/ttf', 'font/otf', 'application/font-woff', 'application/octet-stream'],
+    mime: ['font/woff2', 'font/woff', 'font/ttf', 'font/otf', 'application/font-woff', 'application/x-font-ttf', 'application/x-font-opentype', 'font/sfnt', 'application/octet-stream'],
     maxSize: 3 * 1024 * 1024
   }
 };
