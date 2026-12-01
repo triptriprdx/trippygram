@@ -627,7 +627,7 @@ const TrippygramAssetsSection = () => {
       <div class="trippygram-customization__assets">
         <div class="trippygram-customization__heading">Custom resources</div>
         <p class="trippygram-customization__note">
-          Import sound files, PNG/WebP icons and font files. Files stay in this browser on this device.
+          Import sound files, PNG/WebP icons and font files. Files stay in this browser on this device. iOS may restrict custom sounds in background notifications.
         </p>
         <div class="trippygram-customization__asset-imports">
           <label class="trippygram-customization__action">
