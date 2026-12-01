@@ -5,7 +5,7 @@ TRIPPYGRAM is a mobile-first customization fork of [Telegram Web K](https://gith
 ## Current development
 
 - Glass-style surfaces and appearance controls (accent, optional background/text colours, transparency, blur, corner radius, shadows and interface scale).
-- Configurable mobile navigation with tab visibility and ordering.
+- Configurable mobile navigation with tab visibility, ordering and icon sizing.
 - Mobile bottom navigation for Chats, Contacts, Calls (when supported) and Profile/Settings.
 - Local appearance profiles with save, apply, delete, import and export.
 - A validated local resource library for sound files, PNG/WebP icons and font files, stored in IndexedDB; imported fonts can be applied and sounds/icons previewed.
