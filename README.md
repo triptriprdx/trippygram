@@ -7,7 +7,7 @@ TRIPPYGRAM is a mobile-first customization fork of [Telegram Web K](https://gith
 - Glass-style surfaces and appearance controls (accent colour, transparency, blur, corner radius, shadows and interface scale).
 - Mobile bottom navigation for Chats, Contacts, Calls (when supported) and Profile/Settings.
 - Local appearance profiles with save, apply, delete, import and export.
-- A validated local resource library for sound files, PNG/WebP icons and font files (stored in IndexedDB; applying them to UI elements is being built separately).
+- A validated local resource library for sound files, PNG/WebP icons and font files, stored in IndexedDB; imported fonts can be applied and sounds/icons previewed.
 - Progressive Web App metadata inherited from Telegram Web K; iPhone installation is intended through Safari's **Add to Home Screen**.
 
 This is an active work in progress. A successful typecheck does not mean every screen has been visually tested on iPhone. Some iOS browser/PWA capabilities, including background notifications and custom notification sounds, are limited by the platform.
