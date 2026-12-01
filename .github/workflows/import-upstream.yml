@@ -10,32 +10,44 @@ jobs:
   import-upstream:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the empty TRIPPYGRAM repository
+      - name: Check out TRIPPYGRAM
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
 
-      - name: Import Telegram Web K source
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPOSITORY: ${{ github.repository }}
+      - name: Download Telegram Web K source snapshot
         run: |
           set -euo pipefail
 
           mkdir -p /tmp/trippygram-preserve
           cp .github/workflows/import-upstream.yml /tmp/trippygram-preserve/import-upstream.yml
 
-          git remote add upstream https://github.com/morethanwords/tweb.git
-          git fetch --depth=1 upstream master
-          git reset --hard FETCH_HEAD
+          curl --fail --location --retry 3 \
+            https://codeload.github.com/morethanwords/tweb/zip/refs/heads/master \
+            --output /tmp/telegram-web-k.zip
+
+          mkdir -p /tmp/telegram-web-k
+          unzip -q /tmp/telegram-web-k.zip -d /tmp/telegram-web-k
+          SOURCE_DIR="$(find /tmp/telegram-web-k -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+
+          rsync -a --delete --exclude='.git' "$SOURCE_DIR"/ ./
 
           mkdir -p .github/workflows
           cp /tmp/trippygram-preserve/import-upstream.yml .github/workflows/import-upstream.yml
 
+      - name: Commit imported source
+        run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .github/workflows/import-upstream.yml
-          git commit -m "chore: keep TRIPPYGRAM upstream import workflow"
+          git add -A
+          git commit -m "Import Telegram Web K source snapshot"
 
+      - name: Push to TRIPPYGRAM
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}.git"
-          git push --force origin HEAD:main
+          git push origin HEAD:main
