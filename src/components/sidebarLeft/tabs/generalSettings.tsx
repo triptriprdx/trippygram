@@ -28,7 +28,7 @@ import appDownloadManager from '@lib/appDownloadManager';
 import {hotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
 import {getTrippygramAppearance, updateTrippygramAppearance, resetTrippygramAppearance} from '@lib/trippygram/customization';
 import {getTrippygramProfiles, saveTrippygramProfile, loadTrippygramProfile, deleteTrippygramProfile, importTrippygramProfile} from '@lib/trippygram/profiles';
-import {listTrippygramAssets, saveTrippygramAsset, deleteTrippygramAsset, type TrippygramAsset, type TrippygramAssetKind} from '@lib/trippygram/assets';
+import {listTrippygramAssets, saveTrippygramAsset, deleteTrippygramAsset, applyTrippygramFont, resetTrippygramFont, type TrippygramAsset, type TrippygramAssetKind} from '@lib/trippygram/assets';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Section 1 — text size, chat background, animations toggle, lite mode entry
@@ -548,9 +548,14 @@ const TrippygramCustomizationSection = () => {
 const TrippygramAssetsSection = () => {
   const [assets, setAssets] = createSignal<TrippygramAsset[]>([]);
   const [error, setError] = createSignal('');
+  const [selectedFont, setSelectedFont] = createSignal('');
 
   onMount(() => {
-    void listTrippygramAssets().then(setAssets).catch((reason) => {
+    void listTrippygramAssets().then((next) => {
+      setAssets(next);
+      const firstFont = next.find((asset) => asset.kind === 'font');
+      if(firstFont) setSelectedFont(firstFont.id);
+    }).catch((reason) => {
       setError(reason instanceof Error ? reason.message : 'Asset storage is unavailable.');
     });
   });
@@ -568,8 +573,22 @@ const TrippygramAssetsSection = () => {
   const removeAsset = async(id: string) => {
     try {
       setAssets(await deleteTrippygramAsset(id));
+      if(id === selectedFont()) {
+        resetTrippygramFont();
+        setSelectedFont('');
+      }
     } catch(reason) {
       setError(reason instanceof Error ? reason.message : 'Could not delete this file.');
+    }
+  };
+
+  const applyFont = async() => {
+    if(!selectedFont()) return;
+    try {
+      await applyTrippygramFont(selectedFont());
+      setError('');
+    } catch(reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not apply this font.');
     }
   };
 
@@ -594,6 +613,30 @@ const TrippygramAssetsSection = () => {
             <input type="file" accept=".woff2,.woff,.ttf,.otf,font/*" onChange={(event) => importAsset('font', event.currentTarget.files?.[0])} />
           </label>
         </div>
+        <Show when={assets().some((asset) => asset.kind === 'font')}>
+          <div class="trippygram-customization__font-picker">
+            <label class="trippygram-customization__control">
+              <span>Interface font</span>
+              <select
+                aria-label="Interface font"
+                value={selectedFont()}
+                onChange={(event) => setSelectedFont(event.currentTarget.value)}
+              >
+                <For each={assets().filter((asset) => asset.kind === 'font')}>{(asset) =>
+                  <option value={asset.id}>{asset.name}</option>
+                }</For>
+              </select>
+            </label>
+            <div class="trippygram-customization__profile-actions">
+              <button type="button" class="trippygram-customization__action" disabled={!selectedFont()} onClick={applyFont}>
+                Apply font
+              </button>
+              <button type="button" class="trippygram-customization__action" onClick={() => resetTrippygramFont()}>
+                Use default font
+              </button>
+            </div>
+          </div>
+        </Show>
         <Show when={error()}>
           <p class="trippygram-customization__error" role="status">{error()}</p>
         </Show>
