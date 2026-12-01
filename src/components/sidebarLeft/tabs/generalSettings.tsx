@@ -27,6 +27,7 @@ import ChatBackgroundStore from '@lib/chatBackgroundStore';
 import appDownloadManager from '@lib/appDownloadManager';
 import {hotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
 import {getTrippygramAppearance, updateTrippygramAppearance, resetTrippygramAppearance} from '@lib/trippygram/customization';
+import {getTrippygramProfiles, saveTrippygramProfile, loadTrippygramProfile, deleteTrippygramProfile} from '@lib/trippygram/profiles';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Section 1 — text size, chat background, animations toggle, lite mode entry
@@ -348,6 +349,26 @@ const TimeFormatSection = () => {
 
 const TrippygramCustomizationSection = () => {
   const [appearance, setAppearance] = createSignal(getTrippygramAppearance());
+  const [profiles, setProfiles] = createSignal(getTrippygramProfiles());
+  const [profileName, setProfileName] = createSignal('My profile');
+  const [selectedProfile, setSelectedProfile] = createSignal('');
+
+  const saveProfile = () => {
+    const next = saveTrippygramProfile(profileName());
+    setProfiles(next);
+    if(next.length) setSelectedProfile(next[next.length - 1].id);
+  };
+
+  const loadProfile = () => {
+    if(loadTrippygramProfile(selectedProfile())) {
+      setAppearance(getTrippygramAppearance());
+    }
+  };
+
+  const removeProfile = () => {
+    setProfiles(deleteTrippygramProfile(selectedProfile()));
+    setSelectedProfile('');
+  };
 
   const update = (patch: Partial<ReturnType<typeof getTrippygramAppearance>>) => {
     setAppearance(updateTrippygramAppearance(patch));
@@ -437,6 +458,43 @@ const TrippygramCustomizationSection = () => {
           />
           <span class="trippygram-customization__value">{appearance().interfaceScale}%</span>
         </label>
+        <div class="trippygram-customization__profiles">
+          <div class="trippygram-customization__heading">Appearance profiles</div>
+          <label class="trippygram-customization__control">
+            <span>Profile name</span>
+            <input
+              aria-label="Profile name"
+              type="text"
+              maxlength="32"
+              value={profileName()}
+              onInput={(event) => setProfileName(event.currentTarget.value)}
+            />
+          </label>
+          <button type="button" class="trippygram-customization__action" onClick={saveProfile}>
+            Save current appearance
+          </button>
+          <label class="trippygram-customization__control">
+            <span>Saved profiles</span>
+            <select
+              aria-label="Saved profiles"
+              value={selectedProfile()}
+              onChange={(event) => setSelectedProfile(event.currentTarget.value)}
+            >
+              <option value="">Choose a profile</option>
+              <For each={profiles()}>{(profile) =>
+                <option value={profile.id}>{profile.name}</option>
+              }</For>
+            </select>
+          </label>
+          <div class="trippygram-customization__profile-actions">
+            <button type="button" class="trippygram-customization__action" disabled={!selectedProfile()} onClick={loadProfile}>
+              Apply
+            </button>
+            <button type="button" class="trippygram-customization__action" disabled={!selectedProfile()} onClick={removeProfile}>
+              Delete
+            </button>
+          </div>
+        </div>
         <button type="button" class="trippygram-customization__reset" onClick={reset}>
           Reset TRIPPYGRAM appearance
         </button>
