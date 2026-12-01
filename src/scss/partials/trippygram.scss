@@ -212,3 +212,80 @@ body.trippygram-glass-enabled .chat-input {
   opacity: 0;
   pointer-events: none;
 }
+
+
+.trippygram-customization__assets {
+  display: grid;
+  gap: .75rem;
+}
+
+.trippygram-customization__note {
+  margin: 0;
+  color: var(--secondary-text-color);
+  font-size: .875rem;
+  line-height: 1.45;
+}
+
+.trippygram-customization__asset-imports {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.trippygram-customization__asset-imports label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.trippygram-customization__asset-imports input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.trippygram-customization__asset-list {
+  display: grid;
+  gap: .5rem;
+}
+
+.trippygram-customization__asset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-width: 0;
+  padding: .65rem;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+}
+
+.trippygram-customization__asset > div {
+  display: grid;
+  min-width: 0;
+  gap: .15rem;
+}
+
+.trippygram-customization__asset strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .875rem;
+}
+
+.trippygram-customization__asset span {
+  color: var(--secondary-text-color);
+  font-size: .75rem;
+  text-transform: capitalize;
+}
+
+.trippygram-customization__error {
+  margin: 0;
+  color: var(--danger-color, #d9534f);
+  font-size: .875rem;
+}
