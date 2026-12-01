@@ -1,4 +1,4 @@
-name: Import Telegram Web K base
+name: TRIPPYGRAM source import
 
 on:
   workflow_dispatch:
