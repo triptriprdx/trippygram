@@ -115,6 +115,7 @@ import {openEmojiStatusPicker} from '@components/sidebarLeft/emojiStatusPicker';
 import IS_CONFERENCE_CALL_SUPPORTED from '@environment/conferenceCallSupport';
 import IS_CALL_SUPPORTED from '@environment/callSupport';
 import {bindManagersToSession} from '@lib/accounts/bindManagersToAccount';
+import {getTrippygramNavigationSettings, type TrippygramNavigationItem} from '@lib/trippygram/navigation';
 import verifyMenuItem from '@helpers/verifyMenuItem';
 import {isWalletAvailable, isWalletReleased} from '@lib/wallet/release';
 
@@ -143,6 +144,7 @@ export class AppSidebarLeft extends SidebarSlider {
   public rect: DOMRect;
 
   private newBtnMenu: HTMLElement;
+  private trippygramBottomNavigation: HTMLElement;
 
   private searchGroups: {[k in 'contacts' | 'globalContacts' | 'messages' | 'people' | 'recent']: SearchGroup} = {} as any;
   public searchSuper: AppSearchSuper;
@@ -225,6 +227,7 @@ export class AppSidebarLeft extends SidebarSlider {
 
     this.buttonsContainer = this.backBtn.parentElement;
     this.createTrippygramBottomNavigation();
+    window.addEventListener('trippygram-navigation-update', () => this.createTrippygramBottomNavigation());
 
     this.newBtnMenu = this.createNewChatsMenuButton();
     sidebarHeader.nextElementSibling.append(this.newBtnMenu);
@@ -508,6 +511,8 @@ export class AppSidebarLeft extends SidebarSlider {
    * Focus search input by pressing Escape
    */
   private createTrippygramBottomNavigation() {
+    this.trippygramBottomNavigation?.remove();
+
     const navigation = document.createElement('nav');
     navigation.className = 'trippygram-bottom-nav';
     navigation.setAttribute('aria-label', 'Main navigation');
@@ -532,21 +537,48 @@ export class AppSidebarLeft extends SidebarSlider {
       return button;
     };
 
-    const chatsButton = addItem('round_chats_filled', 'Chats', () => this.closeEverythingInside());
-    chatsButton.classList.add('is-active');
-    chatsButton.setAttribute('aria-current', 'page');
-    addItem('user', 'Contacts', () => {
-      void this.closeTabsBefore(() => this.createTab(AppContactsTab).open());
-    });
-    if(IS_CALL_SUPPORTED || IS_CONFERENCE_CALL_SUPPORTED) {
-      addItem('phone', 'Calls', () => {
-        void this.closeTabsBefore(() => this.createTab(AppCallsTab).open());
-      });
-    }
-    addItem('settings', 'Profile', () => {
-      void this.closeTabsBefore(() => this.createTab(AppSettingsTab).open());
-    });
+    const actions: Record<TrippygramNavigationItem, {icon: string; label: string; onClick: () => void}> = {
+      chats: {
+        icon: 'round_chats_filled',
+        label: 'Chats',
+        onClick: () => this.closeEverythingInside()
+      },
+      contacts: {
+        icon: 'user',
+        label: 'Contacts',
+        onClick: () => {
+          void this.closeTabsBefore(() => this.createTab(AppContactsTab).open());
+        }
+      },
+      calls: {
+        icon: 'phone',
+        label: 'Calls',
+        onClick: () => {
+          void this.closeTabsBefore(() => this.createTab(AppCallsTab).open());
+        }
+      },
+      profile: {
+        icon: 'settings',
+        label: 'Profile',
+        onClick: () => {
+          void this.closeTabsBefore(() => this.createTab(AppSettingsTab).open());
+        }
+      }
+    };
 
+    const settings = getTrippygramNavigationSettings();
+    for(const id of settings.order) {
+      if(!settings.visible[id]) continue;
+      if(id === 'calls' && !(IS_CALL_SUPPORTED || IS_CONFERENCE_CALL_SUPPORTED)) continue;
+      const item = actions[id];
+      const button = addItem(item.icon, item.label, item.onClick);
+      if(id === 'chats') {
+        button.classList.add('is-active');
+        button.setAttribute('aria-current', 'page');
+      }
+    }
+
+    this.trippygramBottomNavigation = navigation;
     this.sidebarEl.append(navigation);
   }
 
