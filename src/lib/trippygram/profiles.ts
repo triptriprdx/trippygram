@@ -63,3 +63,17 @@ export function deleteTrippygramProfile(id: string) {
   persist(profiles);
   return profiles;
 }
+
+export function importTrippygramProfile(value: unknown) {
+  if(!value || typeof value !== 'object') return getTrippygramProfiles();
+  const imported = value as {name?: unknown; appearance?: unknown};
+  if(typeof imported.name !== 'string' || !imported.appearance || typeof imported.appearance !== 'object') {
+    return getTrippygramProfiles();
+  }
+
+  const currentAppearance = getTrippygramAppearance();
+  updateTrippygramAppearance(imported.appearance as Partial<TrippygramAppearance>);
+  const profiles = saveTrippygramProfile(imported.name);
+  updateTrippygramAppearance(currentAppearance);
+  return profiles;
+}
