@@ -297,3 +297,11 @@ body.trippygram-glass-enabled .chat-input {
   color: var(--primary-color);
   background: color-mix(in srgb, var(--primary-color) 12%, transparent);
 }
+
+
+.trippygram-customization__font-picker {
+  display: grid;
+  gap: .5rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--border-color);
+}
