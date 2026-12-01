@@ -1,0 +1,85 @@
+export type TrippygramAppearance = {
+  accentColor: string;
+  glassEnabled: boolean;
+  glassOpacity: number;
+  glassBlur: number;
+  cornerRadius: number;
+};
+
+const STORAGE_KEY = 'trippygram.appearance.v1';
+
+export const DEFAULT_TRIPPYGRAM_APPEARANCE: TrippygramAppearance = {
+  accentColor: '#5b8cff',
+  glassEnabled: true,
+  glassOpacity: 0.72,
+  glassBlur: 18,
+  cornerRadius: 22
+};
+
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
+
+export function getTrippygramAppearance(): TrippygramAppearance {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if(!saved || typeof saved !== 'object') return {...DEFAULT_TRIPPYGRAM_APPEARANCE};
+
+    return {
+      accentColor: /^#[0-9a-f]{6}$/i.test(saved.accentColor) ? saved.accentColor : DEFAULT_TRIPPYGRAM_APPEARANCE.accentColor,
+      glassEnabled: typeof saved.glassEnabled === 'boolean' ? saved.glassEnabled : DEFAULT_TRIPPYGRAM_APPEARANCE.glassEnabled,
+      glassOpacity: clamp(Number(saved.glassOpacity), 0.35, 0.95),
+      glassBlur: clamp(Number(saved.glassBlur), 0, 32),
+      cornerRadius: clamp(Number(saved.cornerRadius), 8, 32)
+    };
+  } catch {
+    return {...DEFAULT_TRIPPYGRAM_APPEARANCE};
+  }
+}
+
+export function applyTrippygramAppearance(settings = getTrippygramAppearance()) {
+  if(typeof document === 'undefined') return;
+
+  const root = document.documentElement;
+  const [red, green, blue] = settings.accentColor.slice(1).match(/.{2}/g)!.map((part) => parseInt(part, 16));
+  root.style.setProperty('--trippygram-accent-color', settings.accentColor);
+  root.style.setProperty('--trippygram-accent-rgb', `${red}, ${green}, ${blue}`);
+  root.style.setProperty('--trippygram-glass-opacity', String(settings.glassOpacity));
+  root.style.setProperty('--trippygram-glass-blur', `${settings.glassBlur}px`);
+  root.style.setProperty('--trippygram-radius', `${settings.cornerRadius}px`);
+  root.style.setProperty('--primary-color', settings.accentColor);
+  root.style.setProperty('--primary-color-rgb', `${red}, ${green}, ${blue}`);
+  root.style.setProperty('--main-column-border-radius', `${settings.cornerRadius}px`);
+
+  const applyBodyClass = () => document.body?.classList.toggle('trippygram-glass-enabled', settings.glassEnabled);
+  applyBodyClass();
+  if(!document.body) document.addEventListener('DOMContentLoaded', applyBodyClass, {once: true});
+}
+
+export function updateTrippygramAppearance(patch: Partial<TrippygramAppearance>) {
+  const next = {...getTrippygramAppearance(), ...patch};
+  next.glassOpacity = clamp(next.glassOpacity, 0.35, 0.95);
+  next.glassBlur = clamp(next.glassBlur, 0, 32);
+  next.cornerRadius = clamp(next.cornerRadius, 8, 32);
+  if(!/^#[0-9a-f]{6}$/i.test(next.accentColor)) next.accentColor = DEFAULT_TRIPPYGRAM_APPEARANCE.accentColor;
+
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Private browsing or a full storage quota must not break the messenger.
+  }
+
+  applyTrippygramAppearance(next);
+  return next;
+}
+
+export function resetTrippygramAppearance() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // The defaults still apply for this session.
+  }
+  applyTrippygramAppearance(DEFAULT_TRIPPYGRAM_APPEARANCE);
+  return {...DEFAULT_TRIPPYGRAM_APPEARANCE};
+}
+
+applyTrippygramAppearance();
