@@ -1,6 +1,7 @@
 /* @refresh reload */
 
 import '@lib/trippygram/customization';
+import {restoreTrippygramFont} from '@lib/trippygram/assets';
 
 // must run before any other module — under the preview flag the first swaps
 // every DOM timer for worker-driven ones (hidden tabs throttle/freeze timers)
@@ -141,6 +142,7 @@ async function checkLastActiveAccountFromTMe() {
 }
 
 function setManifest() {
+  void restoreTrippygramFont();
   const manifest = document.getElementById('manifest') as HTMLLinkElement;
   if(manifest) manifest.href = `site${IS_APPLE && !IS_APPLE_MOBILE ? '_apple' : ''}.webmanifest?v=p9R6mT3xKv`;
 
