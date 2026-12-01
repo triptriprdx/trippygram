@@ -66,6 +66,8 @@ export function applyTrippygramAppearance(settings = getTrippygramAppearance()) 
   if(settings.textColor) root.style.setProperty('--primary-text-color', settings.textColor);
   else root.style.removeProperty('--primary-text-color');
   root.style.setProperty('--primary-color-rgb', `${red}, ${green}, ${blue}`);
+  const themeColor = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null;
+  if(themeColor) themeColor.content = settings.accentColor;
   root.style.setProperty('--main-column-border-radius', `${settings.cornerRadius}px`);
 
   const applyBodyClass = () => document.body?.classList.toggle('trippygram-glass-enabled', settings.glassEnabled);
