@@ -529,6 +529,7 @@ export class AppSidebarLeft extends SidebarSlider {
         onClick();
       });
       navigation.append(button);
+      return button;
     };
 
     const chatsButton = addItem('savedmessages', 'Chats', () => this.closeEverythingInside());
