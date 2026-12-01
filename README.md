@@ -30,6 +30,10 @@ node build
 
 The generated production files are served from the project's public output as described by the upstream build scripts.
 
+## Deployment prerequisites
+
+A hosted build needs Telegram's client credentials: `VITE_API_ID` and `VITE_API_HASH`. Use credentials belonging to the app owner and add them as Vercel environment variables; do not commit them to the repository. Push notification support may also need a `VITE_PUSH_SERVER_KEY`.
+
 ## Upstream and licensing
 
 TRIPPYGRAM is based on Telegram Web K and retains its upstream architecture. Upstream project: [morethanwords/tweb](https://github.com/morethanwords/tweb).
