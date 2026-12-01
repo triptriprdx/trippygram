@@ -1,4 +1,4 @@
-name: TRIPPYGRAM source import
+name: TRIPPYGRAM source import (final)
 
 on:
   workflow_dispatch:
