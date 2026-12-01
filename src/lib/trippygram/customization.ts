@@ -65,6 +65,7 @@ export function applyTrippygramAppearance(settings = getTrippygramAppearance()) 
 
 export function updateTrippygramAppearance(patch: Partial<TrippygramAppearance>) {
   const next = {...getTrippygramAppearance(), ...patch};
+  next.glassEnabled = typeof next.glassEnabled === 'boolean' ? next.glassEnabled : DEFAULT_TRIPPYGRAM_APPEARANCE.glassEnabled;
   next.glassOpacity = clamp(next.glassOpacity, 0.35, 0.95);
   next.glassBlur = clamp(next.glassBlur, 0, 32);
   next.cornerRadius = clamp(next.cornerRadius, 8, 32);
