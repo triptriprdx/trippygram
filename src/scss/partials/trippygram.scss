@@ -352,3 +352,16 @@ body.trippygram-glass-enabled .chat-input {
   min-height: 2.5rem;
   color: var(--primary-text-color);
 }
+
+
+html {
+  font-size: calc(16px * var(--trippygram-interface-scale, 1));
+}
+
+#column-left .trippygram-bottom-nav {
+  gap: calc(.25rem * var(--trippygram-interface-scale, 1));
+}
+
+#column-left .trippygram-bottom-nav__item {
+  min-height: calc(3.2rem * var(--trippygram-interface-scale, 1));
+}
