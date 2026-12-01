@@ -782,6 +782,13 @@ const TrippygramAssetsSection = () => {
 
 const TrippygramNavigationSection = () => {
   const [settings, setSettings] = createSignal(getTrippygramNavigationSettings());
+  const [iconAssets, setIconAssets] = createSignal<TrippygramAsset[]>([]);
+
+  onMount(() => {
+    void listTrippygramAssets().then((assets) => {
+      setIconAssets(assets.filter((asset) => asset.kind === 'icon'));
+    }).catch(() => undefined);
+  });
   const labels: Record<TrippygramNavigationItem, string> = {
     chats: 'Chats',
     contacts: 'Contacts',
@@ -833,6 +840,17 @@ const TrippygramNavigationSection = () => {
               <span>{labels[item]}</span>
             </label>
             <div class="trippygram-customization__profile-actions">
+              <select
+                aria-label={`${labels[item]} custom icon`}
+                value={settings().customIcons[item] || ''}
+                disabled={!iconAssets().length}
+                onChange={(event) => setSettings(updateTrippygramNavigationSettings({customIcons: {[item]: event.currentTarget.value || null}}))}
+              >
+                <option value="">Default icon</option>
+                <For each={iconAssets()}>{(asset) =>
+                  <option value={asset.id}>{asset.name}</option>
+                }</For>
+              </select>
               <button
                 type="button"
                 class="trippygram-customization__action"
