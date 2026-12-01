@@ -329,3 +329,26 @@ body.trippygram-glass-enabled .chat-input {
   border-radius: .5rem;
   background: var(--surface-color);
 }
+
+
+.trippygram-customization__navigation {
+  display: grid;
+  gap: .75rem;
+}
+
+.trippygram-customization__navigation-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .5rem 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.trippygram-customization__navigation-row > label {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 2.5rem;
+  color: var(--primary-text-color);
+}
