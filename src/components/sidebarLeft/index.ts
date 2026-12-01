@@ -560,10 +560,12 @@ export class AppSidebarLeft extends SidebarSlider {
         }
       },
       profile: {
-        icon: 'settings',
+        icon: 'user',
         label: 'Profile',
         onClick: () => {
-          void this.closeTabsBefore(() => this.createTab(AppSettingsTab).open());
+          void import('@components/popups/peerProfile').then(({default: showPeerProfilePopup}) => {
+            return showPeerProfilePopup({peerId: appImManager.myId});
+          });
         }
       }
     };
