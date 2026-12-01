@@ -152,3 +152,45 @@ body.trippygram-glass-enabled .chat-input {
     padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
+
+
+.trippygram-customization__profiles {
+  display: grid;
+  gap: .75rem;
+  padding-top: 1rem;
+  margin-top: .5rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.trippygram-customization__control input[type="text"],
+.trippygram-customization__control select {
+  min-width: 0;
+  max-width: 55%;
+  padding: .5rem .65rem;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  color: var(--primary-text-color);
+  background: var(--surface-color);
+  font: inherit;
+}
+
+.trippygram-customization__profile-actions {
+  display: flex;
+  gap: .5rem;
+}
+
+.trippygram-customization__action {
+  min-height: 2.5rem;
+  padding: .55rem .85rem;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  color: var(--primary-text-color);
+  background: var(--surface-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.trippygram-customization__action:disabled {
+  opacity: .45;
+  cursor: default;
+}
