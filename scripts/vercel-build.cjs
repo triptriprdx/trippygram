@@ -7,18 +7,6 @@ const root = path.resolve(__dirname, '..');
 const distPath = path.join(root, 'dist');
 const publicPath = path.join(root, 'public');
 
-// Vite resolves root-absolute asset URLs from the project root. The upstream
-// repository keeps the runtime asset library in public/assets, while root/assets
-// contains the icon source SVGs; merge them for the production build.
-fs.cpSync(path.join(publicPath, 'assets'), path.join(root, 'assets'), {
-  recursive: true,
-  force: true,
-  errorOnExist: false
-});
-if(!fs.existsSync(path.join(root, 'assets', 'img', 'apple-touch-icon.png'))) {
-  throw new Error('Vercel build could not stage public/assets/img into the project assets directory.');
-}
-
 const build = spawnSync('pnpm', ['exec', 'vite', 'build'], {
   cwd: root,
   stdio: 'inherit',
