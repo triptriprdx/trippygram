@@ -1,6 +1,7 @@
 /* @refresh reload */
 
 import '@lib/trippygram/customization';
+import '@lib/trippygram/motion';
 import {restoreTrippygramFont} from '@lib/trippygram/assets';
 
 // must run before any other module — under the preview flag the first swaps
