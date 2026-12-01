@@ -427,3 +427,16 @@ body.trippygram-button-transitions-disabled button {
   animation: none !important;
   transition: none !important;
 }
+
+
+#column-left .trippygram-bottom-nav__item[data-custom-icon="true"] .tgico,
+#column-left .trippygram-bottom-nav__item[data-custom-icon="true"] .icon,
+#column-left .trippygram-bottom-nav__item[data-custom-icon="true"] svg {
+  display: none !important;
+}
+
+#column-left .trippygram-bottom-nav__item img[data-trippygram-icon-url] {
+  width: var(--trippygram-nav-icon-size, 22px);
+  height: var(--trippygram-nav-icon-size, 22px);
+  object-fit: contain;
+}
