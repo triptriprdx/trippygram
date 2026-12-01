@@ -3,6 +3,7 @@ export type TrippygramNavigationItem = 'chats' | 'contacts' | 'calls' | 'profile
 export type TrippygramNavigationSettings = {
   order: TrippygramNavigationItem[];
   visible: Record<TrippygramNavigationItem, boolean>;
+  iconSize: number;
 };
 
 export const TRIPPYGRAM_NAVIGATION_ITEMS: TrippygramNavigationItem[] = [
@@ -21,7 +22,8 @@ const DEFAULT_SETTINGS: TrippygramNavigationSettings = {
     contacts: true,
     calls: true,
     profile: true
-  }
+  },
+  iconSize: 22
 };
 
 export function getTrippygramNavigationSettings(): TrippygramNavigationSettings {
@@ -29,7 +31,8 @@ export function getTrippygramNavigationSettings(): TrippygramNavigationSettings 
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if(!saved || typeof saved !== 'object') return {
       order: [...DEFAULT_SETTINGS.order],
-      visible: {...DEFAULT_SETTINGS.visible}
+      visible: {...DEFAULT_SETTINGS.visible},
+      iconSize: DEFAULT_SETTINGS.iconSize
     };
 
     const order = Array.isArray(saved.order)
@@ -45,19 +48,21 @@ export function getTrippygramNavigationSettings(): TrippygramNavigationSettings 
       }
     }
     visible.chats = true;
-    return {order, visible};
+    const iconSize = Number.isFinite(Number(saved.iconSize)) ? Math.min(30, Math.max(16, Number(saved.iconSize))) : DEFAULT_SETTINGS.iconSize;
+    return {order, visible, iconSize};
   } catch {
-    return {order: [...DEFAULT_SETTINGS.order], visible: {...DEFAULT_SETTINGS.visible}};
+    return {order: [...DEFAULT_SETTINGS.order], visible: {...DEFAULT_SETTINGS.visible}, iconSize: DEFAULT_SETTINGS.iconSize};
   }
 }
 
 export function updateTrippygramNavigationSettings(
-  patch: {order?: TrippygramNavigationItem[]; visible?: Partial<Record<TrippygramNavigationItem, boolean>>}
+  patch: {order?: TrippygramNavigationItem[]; visible?: Partial<Record<TrippygramNavigationItem, boolean>>; iconSize?: number}
 ) {
   const current = getTrippygramNavigationSettings();
   const next = {
     order: patch.order ? [...patch.order] : current.order,
-    visible: {...current.visible, ...patch.visible}
+    visible: {...current.visible, ...patch.visible},
+    iconSize: patch.iconSize === undefined ? current.iconSize : Math.min(30, Math.max(16, Number(patch.iconSize)))
   };
   const order = next.order.filter((item, index, list) =>
     TRIPPYGRAM_NAVIGATION_ITEMS.includes(item) && list.indexOf(item) === index
@@ -65,6 +70,7 @@ export function updateTrippygramNavigationSettings(
   for(const item of TRIPPYGRAM_NAVIGATION_ITEMS) if(!order.includes(item)) order.push(item);
   next.order = order;
   next.visible.chats = true;
+  document.documentElement.style.setProperty('--trippygram-nav-icon-size', `${next.iconSize}px`);
 
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -82,8 +88,10 @@ export function resetTrippygramNavigationSettings() {
     // The default navigation remains available for this session.
   }
   window.dispatchEvent(new Event('trippygram-navigation-update'));
+  document.documentElement.style.setProperty('--trippygram-nav-icon-size', `${DEFAULT_SETTINGS.iconSize}px`);
   return {
     order: [...DEFAULT_SETTINGS.order],
-    visible: {...DEFAULT_SETTINGS.visible}
+    visible: {...DEFAULT_SETTINGS.visible},
+    iconSize: DEFAULT_SETTINGS.iconSize
   };
 }
