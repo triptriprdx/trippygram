@@ -143,6 +143,19 @@ async function checkLastActiveAccountFromTMe() {
 function setManifest() {
   const manifest = document.getElementById('manifest') as HTMLLinkElement;
   if(manifest) manifest.href = `site${IS_APPLE && !IS_APPLE_MOBILE ? '_apple' : ''}.webmanifest?v=p9R6mT3xKv`;
+
+  const iconLinks: [string, string, string?][] = [
+    ['apple-touch-icon', '/assets/img/apple-touch-icon.png'],
+    ['icon', '/assets/img/favicon-32x32.png', 'image/png'],
+    ['alternate icon', '/assets/img/favicon.ico', 'image/x-icon']
+  ];
+  for(const [rel, href, type] of iconLinks) {
+    const link = document.createElement('link');
+    link.rel = rel;
+    link.href = href;
+    if(type) link.type = type;
+    document.head.append(link);
+  }
 }
 
 function setViewportHeightListeners() {
