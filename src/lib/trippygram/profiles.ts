@@ -42,7 +42,7 @@ export function saveTrippygramProfile(name: string) {
 
   const profiles = getTrippygramProfiles();
   const profile: TrippygramProfile = {
-    id: String(Date.now()),
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     name: cleanName,
     appearance: getTrippygramAppearance()
   };
