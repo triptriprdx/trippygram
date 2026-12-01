@@ -25,7 +25,7 @@ const RULES: Record<TrippygramAssetKind, {extensions: string[]; mime: string[]; 
   },
   icon: {
     extensions: ['png', 'webp', 'ico'],
-    mime: ['image/png', 'image/webp', 'image/x-icon', 'image/vnd.microsoft.icon'],
+    mime: ['image/png', 'image/webp', 'image/x-icon', 'image/vnd.microsoft.icon', 'application/octet-stream'],
     maxSize: 1 * 1024 * 1024
   },
   font: {
