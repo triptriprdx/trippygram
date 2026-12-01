@@ -27,7 +27,7 @@ import ChatBackgroundStore from '@lib/chatBackgroundStore';
 import appDownloadManager from '@lib/appDownloadManager';
 import {hotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
 import {getTrippygramAppearance, updateTrippygramAppearance, resetTrippygramAppearance} from '@lib/trippygram/customization';
-import {getTrippygramProfiles, saveTrippygramProfile, loadTrippygramProfile, deleteTrippygramProfile} from '@lib/trippygram/profiles';
+import {getTrippygramProfiles, saveTrippygramProfile, loadTrippygramProfile, deleteTrippygramProfile, importTrippygramProfile} from '@lib/trippygram/profiles';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Section 1 — text size, chat background, animations toggle, lite mode entry
@@ -370,6 +370,33 @@ const TrippygramCustomizationSection = () => {
     setSelectedProfile('');
   };
 
+  const exportProfiles = () => {
+    const blob = new Blob([JSON.stringify(profiles(), null, 2)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'trippygram-profiles.json';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const importProfileFile = (file?: File) => {
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        const entries = Array.isArray(parsed) ? parsed : [parsed];
+        let next = getTrippygramProfiles();
+        for(const entry of entries) next = importTrippygramProfile(entry);
+        setProfiles(next);
+      } catch {
+        // Invalid profile files are ignored without interrupting the messenger.
+      }
+    };
+    reader.readAsText(file);
+  };
+
   const update = (patch: Partial<ReturnType<typeof getTrippygramAppearance>>) => {
     setAppearance(updateTrippygramAppearance(patch));
   };
@@ -493,6 +520,20 @@ const TrippygramCustomizationSection = () => {
             <button type="button" class="trippygram-customization__action" disabled={!selectedProfile()} onClick={removeProfile}>
               Delete
             </button>
+          </div>
+          <div class="trippygram-customization__profile-actions">
+            <button type="button" class="trippygram-customization__action" disabled={!profiles().length} onClick={exportProfiles}>
+              Export profiles
+            </button>
+            <label class="trippygram-customization__action trippygram-customization__import">
+              Import profiles
+              <input
+                aria-label="Import profiles"
+                type="file"
+                accept="application/json,.json"
+                onChange={(event) => importProfileFile(event.currentTarget.files?.[0])}
+              />
+            </label>
           </div>
         </div>
         <button type="button" class="trippygram-customization__reset" onClick={reset}>
