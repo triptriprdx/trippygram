@@ -29,6 +29,7 @@ import {hotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
 import {getTrippygramAppearance, updateTrippygramAppearance, resetTrippygramAppearance} from '@lib/trippygram/customization';
 import {getTrippygramProfiles, saveTrippygramProfile, loadTrippygramProfile, deleteTrippygramProfile, importTrippygramProfile} from '@lib/trippygram/profiles';
 import {listTrippygramAssets, getTrippygramAsset, saveTrippygramAsset, deleteTrippygramAsset, applyTrippygramFont, resetTrippygramFont, type TrippygramAsset, type TrippygramAssetKind} from '@lib/trippygram/assets';
+import {getTrippygramNavigationSettings, updateTrippygramNavigationSettings, resetTrippygramNavigationSettings, type TrippygramNavigationItem} from '@lib/trippygram/navigation';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Section 1 — text size, chat background, animations toggle, lite mode entry
@@ -703,6 +704,72 @@ const TrippygramAssetsSection = () => {
   );
 };
 
+const TrippygramNavigationSection = () => {
+  const [settings, setSettings] = createSignal(getTrippygramNavigationSettings());
+  const labels: Record<TrippygramNavigationItem, string> = {
+    chats: 'Chats',
+    contacts: 'Contacts',
+    calls: 'Calls',
+    profile: 'Profile'
+  };
+
+  const setVisible = (item: TrippygramNavigationItem, visible: boolean) => {
+    setSettings(updateTrippygramNavigationSettings({visible: {[item]: visible}}));
+  };
+
+  const moveItem = (item: TrippygramNavigationItem, direction: -1 | 1) => {
+    const order = [...settings().order];
+    const index = order.indexOf(item);
+    const nextIndex = index + direction;
+    if(index < 0 || nextIndex < 0 || nextIndex >= order.length) return;
+    [order[index], order[nextIndex]] = [order[nextIndex], order[index]];
+    setSettings(updateTrippygramNavigationSettings({order}));
+  };
+
+  const reset = () => setSettings(resetTrippygramNavigationSettings());
+
+  return (
+    <Section name="Settings">
+      <div class="trippygram-customization__navigation">
+        <div class="trippygram-customization__heading">Mobile navigation</div>
+        <p class="trippygram-customization__note">Choose which tabs appear and change their order. Chats always stays enabled.</p>
+        <For each={settings().order}>{(item) =>
+          <div class="trippygram-customization__navigation-row">
+            <label>
+              <input
+                type="checkbox"
+                checked={settings().visible[item]}
+                disabled={item === 'chats'}
+                onChange={(event) => setVisible(item, event.currentTarget.checked)}
+              />
+              <span>{labels[item]}</span>
+            </label>
+            <div class="trippygram-customization__profile-actions">
+              <button
+                type="button"
+                class="trippygram-customization__action"
+                aria-label={`Move ${labels[item]} up`}
+                disabled={settings().order.indexOf(item) === 0}
+                onClick={() => moveItem(item, -1)}
+              >↑</button>
+              <button
+                type="button"
+                class="trippygram-customization__action"
+                aria-label={`Move ${labels[item]} down`}
+                disabled={settings().order.indexOf(item) === settings().order.length - 1}
+                onClick={() => moveItem(item, 1)}
+              >↓</button>
+            </div>
+          </div>
+        }</For>
+        <button type="button" class="trippygram-customization__action" onClick={reset}>
+          Reset navigation
+        </button>
+      </div>
+    </Section>
+  );
+};
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Tab root
 // ─────────────────────────────────────────────────────────────────────────────
@@ -713,6 +780,7 @@ const GeneralSettings = () => {
       <SettingsSection />
       <ThemeSection />
       <TrippygramCustomizationSection />
+      <TrippygramNavigationSection />
       <TrippygramAssetsSection />
       {IS_GEOLOCATION_SUPPORTED && <DistanceUnitsSection />}
       <TimeFormatSection />
