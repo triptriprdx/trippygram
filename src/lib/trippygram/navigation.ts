@@ -60,7 +60,7 @@ export function getTrippygramNavigationSettings(): TrippygramNavigationSettings 
     }
     return {order, visible, iconSize, customIcons};
   } catch {
-    return {order: [...DEFAULT_SETTINGS.order], visible: {...DEFAULT_SETTINGS.visible}, iconSize: DEFAULT_SETTINGS.iconSize};
+    return {order: [...DEFAULT_SETTINGS.order], visible: {...DEFAULT_SETTINGS.visible}, iconSize: DEFAULT_SETTINGS.iconSize, customIcons: {}};
   }
 }
 
