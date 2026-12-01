@@ -532,7 +532,7 @@ export class AppSidebarLeft extends SidebarSlider {
       return button;
     };
 
-    const chatsButton = addItem('savedmessages', 'Chats', () => this.closeEverythingInside());
+    const chatsButton = addItem('round_chats_filled', 'Chats', () => this.closeEverythingInside());
     chatsButton.classList.add('is-active');
     chatsButton.setAttribute('aria-current', 'page');
     addItem('user', 'Contacts', () => {
