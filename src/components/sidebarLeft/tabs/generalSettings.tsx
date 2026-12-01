@@ -28,7 +28,7 @@ import appDownloadManager from '@lib/appDownloadManager';
 import {hotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
 import {getTrippygramAppearance, updateTrippygramAppearance, resetTrippygramAppearance} from '@lib/trippygram/customization';
 import {getTrippygramProfiles, saveTrippygramProfile, loadTrippygramProfile, deleteTrippygramProfile, importTrippygramProfile} from '@lib/trippygram/profiles';
-import {listTrippygramAssets, saveTrippygramAsset, deleteTrippygramAsset, applyTrippygramFont, resetTrippygramFont, type TrippygramAsset, type TrippygramAssetKind} from '@lib/trippygram/assets';
+import {listTrippygramAssets, getTrippygramAsset, saveTrippygramAsset, deleteTrippygramAsset, applyTrippygramFont, resetTrippygramFont, type TrippygramAsset, type TrippygramAssetKind} from '@lib/trippygram/assets';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Section 1 — text size, chat background, animations toggle, lite mode entry
@@ -549,6 +549,12 @@ const TrippygramAssetsSection = () => {
   const [assets, setAssets] = createSignal<TrippygramAsset[]>([]);
   const [error, setError] = createSignal('');
   const [selectedFont, setSelectedFont] = createSignal('');
+  const [previewUrl, setPreviewUrl] = createSignal('');
+  const [previewName, setPreviewName] = createSignal('');
+
+  onCleanup(() => {
+    if(previewUrl()) URL.revokeObjectURL(previewUrl());
+  });
 
   onMount(() => {
     void listTrippygramAssets().then((next) => {
@@ -589,6 +595,30 @@ const TrippygramAssetsSection = () => {
       setError('');
     } catch(reason) {
       setError(reason instanceof Error ? reason.message : 'Could not apply this font.');
+    }
+  };
+
+  const previewAsset = async(asset: TrippygramAsset) => {
+    try {
+      const stored = await getTrippygramAsset(asset.id);
+      if(!stored) throw new Error('This resource is no longer available.');
+      const url = URL.createObjectURL(stored.blob);
+      if(asset.kind === 'sound') {
+        const audio = new Audio(url);
+        audio.addEventListener('ended', () => URL.revokeObjectURL(url), {once: true});
+        void audio.play().catch(() => {
+          URL.revokeObjectURL(url);
+          setError('This sound could not be played in the current browser.');
+        });
+        return;
+      }
+
+      if(previewUrl()) URL.revokeObjectURL(previewUrl());
+      setPreviewUrl(url);
+      setPreviewName(asset.name);
+      setError('');
+    } catch(reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not preview this resource.');
     }
   };
 
@@ -640,6 +670,12 @@ const TrippygramAssetsSection = () => {
         <Show when={error()}>
           <p class="trippygram-customization__error" role="status">{error()}</p>
         </Show>
+        <Show when={previewUrl()}>
+          <div class="trippygram-customization__icon-preview">
+            <img src={previewUrl()} alt={previewName()} />
+            <span>{previewName()}</span>
+          </div>
+        </Show>
         <Show when={assets().length} fallback={<p class="trippygram-customization__note">No imported resources yet.</p>}>
           <div class="trippygram-customization__asset-list">
             <For each={assets()}>{(asset) =>
@@ -648,9 +684,16 @@ const TrippygramAssetsSection = () => {
                   <strong>{asset.name}</strong>
                   <span>{asset.kind} · {(asset.size / 1024).toFixed(0)} KB</span>
                 </div>
-                <button type="button" class="trippygram-customization__action" onClick={() => removeAsset(asset.id)}>
-                  Remove
-                </button>
+                <div class="trippygram-customization__asset-actions">
+                  <Show when={asset.kind !== 'font'}>
+                    <button type="button" class="trippygram-customization__action" onClick={() => previewAsset(asset)}>
+                      Preview
+                    </button>
+                  </Show>
+                  <button type="button" class="trippygram-customization__action" onClick={() => removeAsset(asset.id)}>
+                    Remove
+                  </button>
+                </div>
               </div>
             }</For>
           </div>
