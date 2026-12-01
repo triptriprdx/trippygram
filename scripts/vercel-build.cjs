@@ -12,9 +12,12 @@ const publicPath = path.join(root, 'public');
 // contains the icon source SVGs; merge them for the production build.
 fs.cpSync(path.join(publicPath, 'assets'), path.join(root, 'assets'), {
   recursive: true,
-  force: false,
+  force: true,
   errorOnExist: false
 });
+if(!fs.existsSync(path.join(root, 'assets', 'img', 'apple-touch-icon.png'))) {
+  throw new Error('Vercel build could not stage public/assets/img into the project assets directory.');
+}
 
 const build = spawnSync('pnpm', ['exec', 'vite', 'build'], {
   cwd: root,
