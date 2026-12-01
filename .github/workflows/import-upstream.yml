@@ -35,7 +35,7 @@ jobs:
           unzip -q /tmp/telegram-web-k.zip -d /tmp/telegram-web-k
           SOURCE_DIR="$(find /tmp/telegram-web-k -mindepth 1 -maxdepth 1 -type d | head -n 1)"
 
-          rsync -a --delete --exclude='.git' "$SOURCE_DIR"/ ./
+          rsync -a --delete --exclude='.git' --exclude='.github/workflows/***' "$SOURCE_DIR"/ ./
 
           mkdir -p .github/workflows
           cp /tmp/trippygram-preserve/import-upstream.yml .github/workflows/import-upstream.yml
