@@ -33,3 +33,6 @@ jobs:
 
       - name: TypeScript and SCSS checks
         run: pnpm run typecheck
+
+      - name: Production bundle
+        run: pnpm exec vite build
