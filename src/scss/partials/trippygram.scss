@@ -289,3 +289,9 @@ body.trippygram-glass-enabled .chat-input {
   color: var(--danger-color, #d9534f);
   font-size: .875rem;
 }
+
+
+#column-left .trippygram-bottom-nav__item.is-active {
+  color: var(--primary-color);
+  background: color-mix(in srgb, var(--primary-color) 12%, transparent);
+}
